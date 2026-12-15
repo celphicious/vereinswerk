@@ -1,0 +1,16 @@
+[Unit]
+Description=Vereinswerk Queue-Worker
+After=network.target mariadb.service
+Wants=mariadb.service
+
+[Service]
+User=__USER__
+Group=__USER__
+WorkingDirectory=__INSTALL_DIR__
+ExecStart=__PHP_BIN__ artisan queue:work --sleep=3 --timeout=300 --tries=1 --max-time=3600
+Restart=always
+RestartSec=5s
+# Nach "vereinswerk update" sauber neu starten: systemctl restart vereinswerk-queue
+
+[Install]
+WantedBy=multi-user.target

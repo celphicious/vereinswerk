@@ -1,0 +1,42 @@
+# Vereinswerk – Caddy
+#   APP_DOMAIN = "example.org"  -> automatisches HTTPS (Let's Encrypt)
+#   APP_DOMAIN = ":80"          -> reines HTTP (lokal / hinter eigenem Proxy)
+{
+	email {$ACME_EMAIL:admin@example.org}
+}
+
+(vereinswerk) {
+	root * /srv/public
+	encode zstd gzip
+	request_body {
+		max_size 80MB
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# Hochgeladene Dateien (storage/app/public) – ersetzt den storage:link-Symlink
+	handle_path /storage/* {
+		root * /srv/storage/app/public
+		file_server
+	}
+
+	php_fastcgi app:9000 {
+		# Pfad im PHP-FPM-Container (dort liegt der Code)
+		root /var/www/html/public
+		read_timeout 120s
+	}
+	file_server
+}
+
+{$APP_DOMAIN::80} {
+	import vereinswerk
+}
+
+# Interner Listener (nicht veröffentlicht) für den Healthcheck
+:8081 {
+	import vereinswerk
+}

@@ -1,0 +1,1 @@
+[{"template_name":"Newsletter","template_slug":"newsletter","template_description":null,"template_type":"html","template_view_name":"narrative","template_skeleton":"welcome"},{"template_name":"Welcome","template_slug":"welcome","template_description":"Welcome message for new members","template_type":"html","template_view_name":"airmail","template_skeleton":"welcome"}]

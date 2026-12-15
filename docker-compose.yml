@@ -1,0 +1,106 @@
+# Vereinswerk – Produktions-Stack (Docker Compose v2)
+# Alle Werte kommen aus der Datei .env (vom Installer ./install.sh erzeugt).
+# Manuell: .env anlegen (Schlüssel siehe docs/INSTALL.md), dann: docker compose up -d --build
+name: vereinswerk
+
+x-app: &app
+  build:
+    context: .
+    target: app
+  image: vereinswerk-app:local
+  restart: unless-stopped
+  env_file: .env
+  environment: &app-env
+    DB_CONNECTION: mysql
+    DB_HOST: db
+    DB_PORT: "3306"
+    TZ: ${APP_TIMEZONE:-Europe/Berlin}
+  volumes:
+    - storage:/var/www/html/storage
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *app
+    environment:
+      <<: *app-env
+      CONTAINER_ROLE: app
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/vw-ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 20s
+
+  queue:
+    <<: *app
+    environment:
+      <<: *app-env
+      CONTAINER_ROLE: queue
+    depends_on:
+      app:
+        condition: service_healthy
+
+  scheduler:
+    <<: *app
+    environment:
+      <<: *app-env
+      CONTAINER_ROLE: scheduler
+    depends_on:
+      app:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      target: web
+    image: vereinswerk-web:local
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-:80}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@example.org}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - storage:/srv/storage:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8081/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD fehlt in .env}
+      MARIADB_DATABASE: ${DB_DATABASE:?DB_DATABASE fehlt in .env}
+      MARIADB_USER: ${DB_USERNAME:?DB_USERNAME fehlt in .env}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt in .env}
+      MARIADB_AUTO_UPGRADE: "1"
+      TZ: ${APP_TIMEZONE:-Europe/Berlin}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+volumes:
+  db_data:
+  storage:
+  caddy_data:
+  caddy_config:

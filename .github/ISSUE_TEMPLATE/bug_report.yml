@@ -1,0 +1,55 @@
+name: Fehlerbericht / Bug report
+description: Etwas funktioniert nicht wie erwartet
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für Deinen Bericht! Bitte keine echten Mitgliederdaten, Zugangsdaten oder Setup-Links angeben.
+        Sicherheitslücken bitte **nicht** hier melden, sondern wie in SECURITY.md beschrieben.
+  - type: textarea
+    id: description
+    attributes:
+      label: Was ist passiert?
+      description: Beschreibe den Fehler und was Du stattdessen erwartet hast.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zur Reproduktion
+      placeholder: |
+        1. Gehe zu …
+        2. Klicke auf …
+        3. Es erscheint …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / Commit
+      placeholder: z. B. main @ 1a2b3c4
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Betriebsart
+      options:
+        - Docker
+        - Nativ (Linux-Server)
+        - Lokale Entwicklung
+        - Andere
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Umgebung
+      description: Betriebssystem, PHP-Version, Browser (falls relevant)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logausschnitt / Fehlermeldung
+      description: z. B. aus `storage/logs/laravel.log`. Persönliche Daten bitte unkenntlich machen.
+      render: text

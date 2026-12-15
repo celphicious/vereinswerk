@@ -1,0 +1,11 @@
+[Unit]
+Description=Vereinswerk Scheduler – jede Minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=1s
+Persistent=false
+Unit=vereinswerk-scheduler.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,1055 @@
+@import "tailwindcss";
+@import "@fontsource-variable/dm-sans/wght.css";
+@import "@fortawesome/fontawesome-free/css/all.min.css";
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-select/dist/css/bootstrap-select.min.css";
+@import "bootstrap4-toggle/css/bootstrap4-toggle.min.css";
+@import "bootstrap-datepicker/dist/css/bootstrap-datepicker3.min.css";
+
+@source "../../resources/views/**/*.blade.php";
+@source "../../resources/js/**/*.js";
+
+@theme {
+    --font-sans: "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Farben und Radien kommen zur Laufzeit aus CSS-Variablen (--vw-*), die ThemeService
+ * inline im <head> überschreibt. "inline" sorgt dafür, dass Utilities wie text-vw-ink
+ * oder bg-vw-ink/40 direkt var(--vw-ink) verwenden (Opacity-Modifier via color-mix).
+ */
+@theme inline {
+    --color-vw-ink: var(--vw-ink);
+    --color-vw-deep: var(--vw-deep);
+    --color-vw-bright: var(--vw-bright);
+    --color-vw-soft: var(--vw-soft);
+    --color-vw-accent: var(--vw-accent);
+    --color-vw-white: var(--vw-white);
+    --color-vw-mist: var(--vw-mist);
+    --color-vw-line: var(--vw-line);
+
+    --radius-lg: calc(var(--vw-radius) * 0.75);
+    --radius-xl: var(--vw-radius);
+    --radius-2xl: var(--vw-radius-lg);
+    --radius-3xl: calc(var(--vw-radius-lg) * 1.35);
+}
+
+@layer base {
+    /* Standard-Schema "Ozean"; wird von ThemeService (inline <style>) überschrieben. */
+    :root {
+        --vw-ink: #2F277E;
+        --vw-deep: #2C67AE;
+        --vw-bright: #469DDD;
+        --vw-soft: #93C0E7;
+        --vw-accent: #B45309;
+        --vw-white: #ffffff;
+        --vw-mist: #f4f7fb;
+        --vw-line: #d7e6f5;
+        --vw-sidebar-from: #2F277E;
+        --vw-sidebar-to: #2C67AE;
+
+        --vw-radius: 0.8rem;
+        --vw-radius-lg: 1.1rem;
+        --vw-radius-sm: 0.65rem;
+    }
+
+    /* Eckenradius (data-vw-radius am <html> bzw. am Vorschau-Container) */
+    [data-vw-radius="normal"] {
+        --vw-radius: 0.8rem;
+        --vw-radius-lg: 1.1rem;
+        --vw-radius-sm: 0.65rem;
+    }
+
+    [data-vw-radius="eckig"] {
+        --vw-radius: 0.25rem;
+        --vw-radius-lg: 0.4rem;
+        --vw-radius-sm: 0.2rem;
+    }
+
+    [data-vw-radius="rund"] {
+        --vw-radius: 1.15rem;
+        --vw-radius-lg: 1.6rem;
+        --vw-radius-sm: 0.95rem;
+    }
+
+    /* Sidebar-Stil: gradient (Standard) | solid | light */
+    :root,
+    [data-vw-sidebar="gradient"],
+    [data-vw-sidebar="solid"],
+    [data-vw-sidebar="light"] {
+        --vw-sidebar-bg: linear-gradient(180deg, var(--vw-sidebar-from) 0%, color-mix(in srgb, var(--vw-sidebar-from) 65%, var(--vw-sidebar-to)) 55%, var(--vw-sidebar-to) 100%);
+        --vw-sidebar-fg: #ffffff;
+        --vw-sidebar-fg-muted: rgb(255 255 255 / 0.78);
+        --vw-sidebar-label: rgb(255 255 255 / 0.62);
+        --vw-sidebar-hover: rgb(255 255 255 / 0.12);
+        --vw-sidebar-active: rgb(255 255 255 / 0.18);
+        --vw-sidebar-border: rgb(255 255 255 / 0.12);
+        --vw-sidebar-marker: color-mix(in srgb, var(--vw-accent) 45%, white);
+    }
+
+    [data-vw-sidebar="solid"] {
+        --vw-sidebar-bg: var(--vw-sidebar-from);
+    }
+
+    [data-vw-sidebar="light"] {
+        --vw-sidebar-bg: #ffffff;
+        --vw-sidebar-fg: var(--vw-ink);
+        --vw-sidebar-fg-muted: color-mix(in srgb, var(--vw-ink) 78%, white);
+        --vw-sidebar-label: color-mix(in srgb, var(--vw-ink) 66%, white);
+        --vw-sidebar-hover: color-mix(in srgb, var(--vw-soft) 40%, white);
+        --vw-sidebar-active: color-mix(in srgb, var(--vw-soft) 70%, white);
+        --vw-sidebar-border: var(--vw-line);
+        --vw-sidebar-marker: var(--vw-accent);
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        background: var(--vw-mist);
+        color: #1f2937;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+        background: color-mix(in srgb, var(--vw-soft) 70%, white);
+        color: var(--vw-ink);
+    }
+}
+
+@layer components {
+    .vw-shell {
+        min-height: 100vh;
+    }
+
+    .vw-sidebar {
+        background: var(--vw-sidebar-bg);
+        color: var(--vw-sidebar-fg);
+        border-right: 1px solid var(--vw-sidebar-border);
+    }
+
+    .vw-sidebar-nav .vw-nav-link {
+        padding: 0.45rem 0.7rem;
+        font-size: 0.875rem;
+        gap: 0.55rem;
+        border-radius: var(--vw-radius-sm);
+    }
+
+    .vw-sidebar-nav .vw-nav-link svg,
+    .vw-sidebar-nav .vw-nav-link i[data-lucide] {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+    }
+
+    .vw-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        position: relative;
+        border-radius: var(--vw-radius-sm);
+        padding: 0.7rem 0.9rem;
+        color: var(--vw-sidebar-fg) !important;
+        font-size: 0.925rem;
+        font-weight: 500;
+        text-decoration: none !important;
+        transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+    }
+
+    .vw-nav-link:hover,
+    .vw-nav-link:focus,
+    .vw-nav-link:visited {
+        background: var(--vw-sidebar-hover);
+        color: var(--vw-sidebar-fg) !important;
+        text-decoration: none !important;
+        transform: translateX(2px);
+    }
+
+    .vw-nav-link.is-active,
+    .vw-nav-link.is-active:hover,
+    .vw-nav-link.is-active:focus,
+    .vw-nav-link.is-active:visited {
+        background: var(--vw-sidebar-active);
+        color: var(--vw-sidebar-fg) !important;
+        box-shadow: inset 0 0 0 1px var(--vw-sidebar-border);
+    }
+
+    .vw-nav-link.is-active::before {
+        content: "";
+        position: absolute;
+        left: 0.25rem;
+        top: 22%;
+        bottom: 22%;
+        width: 3px;
+        border-radius: 999px;
+        background: var(--vw-sidebar-marker);
+    }
+
+    .vw-sidebar-label {
+        color: var(--vw-sidebar-label);
+    }
+
+    .vw-sidebar-brand,
+    .vw-sidebar-brand:hover,
+    .vw-sidebar-brand:focus {
+        color: var(--vw-sidebar-fg) !important;
+        text-decoration: none !important;
+    }
+
+    .vw-sidebar-sub {
+        color: var(--vw-sidebar-fg-muted);
+    }
+
+    .vw-sidebar-divider {
+        border-color: var(--vw-sidebar-border);
+    }
+
+    .vw-hero {
+        background: linear-gradient(135deg, var(--vw-ink) 0%, var(--vw-deep) 60%, color-mix(in srgb, var(--vw-deep) 70%, var(--vw-bright)) 100%);
+    }
+
+    .vw-guest-bg {
+        background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--vw-soft) 70%, white) 0%, transparent 40%),
+            radial-gradient(circle at bottom right, color-mix(in srgb, var(--vw-bright) 55%, white) 0%, transparent 35%),
+            linear-gradient(180deg, color-mix(in srgb, var(--vw-mist) 60%, white) 0%, color-mix(in srgb, var(--vw-soft) 22%, white) 100%);
+    }
+
+    .vw-brand-tile {
+        background: #fff;
+        padding: 0.375rem;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+    }
+
+    .vw-brand-logo {
+        object-fit: contain;
+    }
+
+    .vw-sidebar a.vw-nav-link span,
+    .vw-sidebar a.vw-nav-link svg {
+        color: inherit;
+    }
+
+    .vw-topbar {
+        background: rgb(255 255 255 / 0.86);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--vw-line);
+    }
+
+    .vw-panel {
+        background: white;
+        border: 1px solid var(--vw-line);
+        border-radius: var(--vw-radius-lg);
+        box-shadow: 0 10px 30px color-mix(in srgb, var(--vw-ink) 6%, transparent);
+    }
+
+    .vw-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: var(--vw-radius);
+        padding: 0.7rem 1.1rem;
+        font-weight: 600;
+        font-size: 0.925rem;
+        transition: background-color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+    }
+
+    .vw-btn:active {
+        transform: translateY(1px);
+    }
+
+    .vw-btn-primary,
+    .vw-btn-primary:hover,
+    .vw-btn-primary:focus,
+    .vw-btn-primary:active,
+    .vw-btn-primary:visited,
+    a.vw-btn-primary,
+    a.vw-btn-primary:hover,
+    a.vw-btn-primary:focus,
+    a.vw-btn-primary:visited,
+    button.vw-btn-primary {
+        background: linear-gradient(135deg, var(--vw-deep), color-mix(in srgb, var(--vw-deep) 78%, var(--vw-ink)));
+        color: #fff !important;
+        box-shadow: 0 8px 18px color-mix(in srgb, var(--vw-deep) 28%, transparent);
+        text-decoration: none !important;
+    }
+
+    .vw-btn-primary:hover,
+    a.vw-btn-primary:hover,
+    button.vw-btn-primary:hover {
+        background: linear-gradient(135deg, color-mix(in srgb, var(--vw-deep) 70%, var(--vw-ink)), var(--vw-ink));
+        color: #fff !important;
+    }
+
+    .vw-btn-accent,
+    a.vw-btn-accent,
+    button.vw-btn-accent {
+        background: var(--vw-accent);
+        color: #fff !important;
+        text-decoration: none !important;
+    }
+
+    .vw-btn-accent:hover,
+    a.vw-btn-accent:hover,
+    button.vw-btn-accent:hover {
+        background: color-mix(in srgb, var(--vw-accent) 82%, black);
+        color: #fff !important;
+    }
+
+    .vw-btn-ghost {
+        background: white;
+        color: var(--vw-ink);
+        border: 1px solid var(--vw-line);
+    }
+
+    .vw-btn-ghost:hover {
+        background: var(--vw-mist);
+        color: var(--vw-deep);
+    }
+
+    .vw-input {
+        width: 100%;
+        border-radius: var(--vw-radius);
+        border: 1px solid var(--vw-line);
+        background: white;
+        padding: 0.7rem 0.9rem;
+        color: #111827;
+        transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .vw-input:focus {
+        outline: none;
+        border-color: var(--vw-deep);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--vw-bright) 28%, transparent);
+    }
+
+    .vw-label {
+        display: block;
+        margin-bottom: 0.4rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--vw-ink);
+    }
+
+    .vw-tip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.15rem;
+        height: 1.15rem;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: var(--vw-soft);
+        color: var(--vw-ink);
+        font-size: 0.7rem;
+        font-weight: 700;
+        line-height: 1;
+        cursor: help;
+    }
+
+    .vw-tip:hover,
+    .vw-tip:focus-visible {
+        background: var(--vw-bright);
+        color: white;
+        outline: none;
+    }
+
+    .vw-toast {
+        border-radius: var(--vw-radius);
+        border: 1px solid var(--vw-line);
+        background: white;
+        padding: 0.9rem 1rem;
+        box-shadow: 0 12px 28px color-mix(in srgb, var(--vw-ink) 8%, transparent);
+    }
+
+    .vw-toast-success {
+        border-color: color-mix(in srgb, var(--vw-bright) 40%, white);
+        background: linear-gradient(180deg, color-mix(in srgb, var(--vw-soft) 14%, white), white);
+    }
+
+    .vw-toast-error,
+    .vw-toast-warning {
+        border-color: #f5c2c7;
+        background: #fff8f8;
+    }
+
+    .vw-dash-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        border-radius: var(--vw-radius-lg);
+        border: 1px solid var(--vw-line);
+        background: white;
+        padding: 1.25rem;
+        min-height: 9.5rem;
+        transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+        text-decoration: none !important;
+        color: inherit;
+    }
+
+    .vw-dash-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--vw-soft);
+        box-shadow: 0 16px 32px color-mix(in srgb, var(--vw-deep) 14%, transparent);
+        color: inherit;
+        text-decoration: none !important;
+    }
+
+    .vw-dash-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.6rem;
+        height: 2.6rem;
+        border-radius: var(--vw-radius);
+        background: linear-gradient(135deg, var(--vw-soft), color-mix(in srgb, var(--vw-soft) 25%, white));
+        color: var(--vw-ink);
+    }
+
+    /* Legacy Bootstrap polish inside the Vereinswerk theme */
+    .btn-primary,
+    .btn-primary:hover,
+    .btn-primary:focus,
+    .btn-primary:active,
+    .btn-primary:visited,
+    a.btn-primary,
+    a.btn-primary:hover,
+    a.btn-primary:focus,
+    a.btn-primary:visited,
+    button.btn-primary {
+        background-color: var(--vw-deep) !important;
+        border-color: var(--vw-deep) !important;
+        color: #fff !important;
+        text-decoration: none !important;
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus,
+    a.btn-primary:hover,
+    a.btn-primary:focus {
+        background-color: var(--vw-ink) !important;
+        border-color: var(--vw-ink) !important;
+        color: #fff !important;
+    }
+
+    .btn-info,
+    .btn-info:hover,
+    .btn-info:focus,
+    a.btn-info,
+    .bg-primary,
+    .badge-primary {
+        color: #fff !important;
+    }
+
+    .navbar,
+    .card-header {
+        color: var(--vw-ink);
+    }
+
+    /* Weitere Bootstrap-4-Primärfarben (Dropdown-Auswahl, Checkboxen, Badges, Pills …) */
+    .text-primary { color: var(--vw-deep) !important; }
+    .border-primary { border-color: var(--vw-deep) !important; }
+    .bg-primary,
+    .badge-primary { background-color: var(--vw-deep) !important; }
+    .btn-link { color: var(--vw-deep); }
+    .btn-outline-primary {
+        color: var(--vw-deep);
+        border-color: var(--vw-deep);
+    }
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus,
+    .btn-outline-primary:active,
+    .btn-outline-primary:not(:disabled):not(.disabled).active {
+        background-color: var(--vw-deep) !important;
+        border-color: var(--vw-deep) !important;
+        color: #fff !important;
+    }
+    .btn:focus,
+    .btn.focus,
+    .form-control:focus,
+    .custom-select:focus {
+        box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--vw-bright) 28%, transparent) !important;
+    }
+    .form-control:focus,
+    .custom-select:focus {
+        border-color: var(--vw-deep) !important;
+    }
+    .dropdown-item.active,
+    .dropdown-item:active,
+    .bootstrap-select .dropdown-menu li.selected a,
+    .list-group-item.active,
+    .nav-pills .nav-link.active,
+    .nav-pills .show > .nav-link {
+        background-color: var(--vw-deep) !important;
+        color: #fff !important;
+    }
+    .dropdown-item:hover,
+    .dropdown-item:focus,
+    .bootstrap-select .dropdown-menu li a:hover {
+        background-color: color-mix(in srgb, var(--vw-soft) 35%, white);
+        color: var(--vw-ink);
+    }
+    .custom-control-input:checked ~ .custom-control-label::before,
+    .custom-control-input:not(:disabled):active ~ .custom-control-label::before {
+        background-color: var(--vw-deep);
+        border-color: var(--vw-deep);
+    }
+    .custom-control-input:focus ~ .custom-control-label::before {
+        box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--vw-bright) 28%, transparent);
+    }
+    .progress-bar { background-color: var(--vw-deep); }
+    .alert-primary {
+        background-color: color-mix(in srgb, var(--vw-soft) 30%, white);
+        border-color: var(--vw-soft);
+        color: var(--vw-ink);
+    }
+    .bootstrap-select .btn.dropdown-toggle:focus,
+    .bootstrap-select .btn.dropdown-toggle.show {
+        outline: none !important;
+        border-color: var(--vw-deep) !important;
+    }
+    .bs-searchbox .form-control:focus { border-color: var(--vw-deep) !important; }
+
+    /* bootstrap-datepicker */
+    .datepicker table tr td.active,
+    .datepicker table tr td.active:hover,
+    .datepicker table tr td.active.disabled,
+    .datepicker table tr td.active.disabled:hover,
+    .datepicker table tr td span.active,
+    .datepicker table tr td span.active:hover {
+        background-color: var(--vw-deep) !important;
+        background-image: none !important;
+        border-color: var(--vw-deep) !important;
+        color: #fff !important;
+        text-shadow: none;
+    }
+    .datepicker table tr td.today,
+    .datepicker table tr td.today:hover {
+        background-color: color-mix(in srgb, var(--vw-accent) 22%, white) !important;
+        background-image: none !important;
+        color: var(--vw-ink) !important;
+    }
+    .datepicker table tr td.day:hover,
+    .datepicker table tr td.focused,
+    .datepicker table tr td span:hover,
+    .datepicker .datepicker-switch:hover,
+    .datepicker .prev:hover,
+    .datepicker .next:hover,
+    .datepicker tfoot tr th:hover {
+        background: color-mix(in srgb, var(--vw-soft) 40%, white) !important;
+    }
+    .datepicker table tr td.range {
+        background: color-mix(in srgb, var(--vw-soft) 45%, white) !important;
+    }
+
+    /* bootstrap4-toggle (nutzt .btn-primary für "an") */
+    .toggle.btn { border-radius: var(--vw-radius-sm); }
+    .toggle-handle.btn { border-radius: var(--vw-radius-sm); }
+
+    a {
+        color: var(--vw-deep);
+    }
+
+    a:hover {
+        color: var(--vw-ink);
+    }
+
+    /* Guest-Header: Bootstrap-Linkfarben bewusst überschreiben */
+    .vw-guest-header a,
+    .vw-guest-header a:hover,
+    .vw-guest-header a:focus,
+    .vw-guest-header a:visited {
+        color: #fff !important;
+        text-decoration: none;
+    }
+
+    .vw-guest-header__link {
+        opacity: 0.92;
+    }
+
+    .vw-guest-header__link:hover {
+        opacity: 1;
+    }
+
+    .vw-guest-header__cta.vw-btn-primary {
+        color: #fff !important;
+    }
+
+    /* Nur horizontal scrollen. Hinweis: overflow-x ≠ visible erzwingt overflow-y:auto (CSS-Spec).
+       Tooltips/Dropdowns daher per Teleport bzw. container:body, nicht über overflow-y:visible. */
+    .vw-table-wrap {
+        overflow-x: auto;
+    }
+
+    /* bootstrap-select / datepicker an body: über Panels und sticky Actions */
+    .bs-container,
+    .bootstrap-select.show > .dropdown-menu {
+        z-index: 2000 !important;
+    }
+
+    .datepicker.datepicker-dropdown {
+        z-index: 2000 !important;
+    }
+
+    .vw-table-wrap .table {
+        margin-bottom: 0;
+        width: 100% !important;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .vw-table-wrap .table thead th {
+        background: color-mix(in srgb, var(--vw-mist) 55%, white);
+        border-bottom: 1px solid var(--vw-line) !important;
+        color: var(--vw-ink);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .vw-table-wrap .table td {
+        border-top: 1px solid color-mix(in srgb, var(--vw-line) 45%, white) !important;
+        vertical-align: middle;
+        font-size: 0.92rem;
+    }
+
+    .vw-table-wrap .table tbody tr:hover {
+        background: color-mix(in srgb, var(--vw-soft) 16%, white);
+    }
+
+    .vw-table-wrap .dataTables_wrapper {
+        overflow: visible;
+        white-space: nowrap;
+    }
+
+    .vw-table-wrap .dataTables_wrapper .row {
+        align-items: center;
+        margin-bottom: 0.75rem;
+    }
+
+    .vw-table-wrap .dataTables_filter input,
+    .vw-table-wrap .dataTables_length select {
+        border: 1px solid var(--vw-line);
+        border-radius: var(--vw-radius-sm);
+        padding: 0.35rem 0.65rem;
+    }
+
+    .vw-table-wrap .dt-buttons .btn,
+    .vw-table-wrap .dt-button {
+        border-radius: 0.65rem !important;
+        border: 1px solid var(--vw-line) !important;
+        background: white !important;
+        color: var(--vw-ink) !important;
+        margin: 0 0.25rem 0.35rem 0 !important;
+        padding: 0.35rem 0.7rem !important;
+        font-size: 0.8rem !important;
+    }
+
+    .vw-table-wrap .dt-buttons .btn:hover,
+    .vw-table-wrap .dt-button:hover {
+        background: var(--vw-mist) !important;
+        border-color: var(--vw-soft) !important;
+    }
+
+    .vw-table-wrap .dataTables_paginate .paginate_button,
+    .vw-table-wrap .page-link {
+        border-radius: 0.65rem !important;
+        border: 1px solid var(--vw-line) !important;
+        background: white !important;
+        color: var(--vw-ink) !important;
+        margin: 0 0.15rem !important;
+        padding: 0.35rem 0.7rem !important;
+    }
+
+    .vw-table-wrap .dataTables_paginate .paginate_button:hover,
+    .vw-table-wrap .page-link:hover {
+        background: var(--vw-mist) !important;
+        border-color: var(--vw-soft) !important;
+        color: var(--vw-ink) !important;
+    }
+
+    .vw-table-wrap .dataTables_paginate .paginate_button.current,
+    .vw-table-wrap .page-item.active .page-link {
+        background: var(--vw-deep) !important;
+        border-color: var(--vw-deep) !important;
+        color: white !important;
+    }
+
+    .vw-table-wrap .dataTables_paginate .paginate_button.disabled,
+    .vw-table-wrap .page-item.disabled .page-link {
+        opacity: 0.45;
+        pointer-events: none;
+    }
+
+    .vw-table-wrap .dataTables_info {
+        color: #64748b;
+        font-size: 0.85rem;
+        padding-top: 0.5rem !important;
+    }
+
+    /* Laravel default pagination */
+    nav[role="navigation"] span[aria-current] span,
+    nav[role="navigation"] a {
+        border-radius: var(--vw-radius-sm) !important;
+    }
+
+    .vw-action-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .vw-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.65rem;
+        border: 1px solid var(--vw-line);
+        background: white;
+        color: var(--vw-deep);
+        transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+        text-decoration: none !important;
+    }
+
+    .vw-action:hover {
+        background: var(--vw-mist);
+        border-color: var(--vw-soft);
+        color: var(--vw-ink);
+        text-decoration: none !important;
+    }
+
+    .vw-status-chip {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 0.15rem 0.55rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        background: color-mix(in srgb, var(--vw-soft) 35%, white);
+        color: var(--vw-ink);
+        white-space: nowrap;
+    }
+
+    .vw-status-chip.is-active { background: #e7f7ee; color: #176b3a; }
+    .vw-status-chip.is-warn { background: #fff4df; color: #8a5a00; }
+    .vw-status-chip.is-danger { background: #fdebec; color: #9b1c1c; }
+    .vw-status-chip.is-muted { background: #eef1f5; color: #4b5563; }
+    .vw-status-chip.is-accent { background: color-mix(in srgb, var(--vw-accent) 14%, white); color: color-mix(in srgb, var(--vw-accent) 80%, black); }
+
+    .dataTables_wrapper {
+        overflow: auto;
+        white-space: nowrap;
+    }
+
+    .modalSpinner {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        inset: 0;
+        background: rgb(255 255 255 / 0.8);
+    }
+
+    /* CSS-only Lade-Spinner (ersetzt das frühere PNG) */
+    .modalSpinner::after,
+    .vw-spinner {
+        content: "";
+        display: block;
+        width: 3rem;
+        height: 3rem;
+        border: 4px solid var(--vw-soft);
+        border-top-color: var(--vw-deep);
+        border-radius: 9999px;
+        animation: vw-spin 0.8s linear infinite;
+    }
+
+    .modalSpinner::after {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        margin: -1.5rem 0 0 -1.5rem;
+    }
+
+    .vw-spinner {
+        display: inline-block;
+        width: 2rem;
+        height: 2rem;
+        border-width: 3px;
+        vertical-align: middle;
+    }
+
+    @keyframes vw-spin {
+        to { transform: rotate(360deg); }
+    }
+
+    body.loading .modalSpinner {
+        display: block;
+        overflow: hidden;
+    }
+
+    /* Form sections + legacy Bootstrap form polish */
+    .vw-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .vw-form-section {
+        border: 1px solid var(--vw-line);
+        border-radius: var(--vw-radius-lg);
+        background: white;
+        /* kein overflow:hidden – sonst Tipps/Selectpicker/Datepicker geclippt */
+        overflow: visible;
+        box-shadow: 0 10px 24px color-mix(in srgb, var(--vw-ink) 5%, transparent);
+    }
+
+    .vw-form-section__header {
+        width: 100%;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+        background: linear-gradient(180deg, color-mix(in srgb, var(--vw-mist) 60%, white), white);
+        border: 0;
+        border-bottom: 1px solid var(--vw-line);
+        border-radius: var(--vw-radius-lg) var(--vw-radius-lg) 0 0;
+        text-align: left;
+    }
+
+    .vw-form-section__toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: -0.25rem;
+        padding: 0.35rem;
+        border: 0;
+        border-radius: 0.55rem;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .vw-form-section__toggle:hover,
+    .vw-form-section__toggle:focus-visible {
+        background: color-mix(in srgb, var(--vw-soft) 35%, white);
+        outline: none;
+    }
+
+    .vw-form-section__body {
+        padding: 1.1rem 1.25rem 1.25rem;
+        border-radius: 0 0 var(--vw-radius-lg) var(--vw-radius-lg);
+    }
+
+    .vw-form-section.is-collapsed .vw-form-section__header {
+        border-bottom: 0;
+        border-radius: var(--vw-radius-lg);
+    }
+
+    .vw-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem 0 0.25rem;
+    }
+
+    .vw-form-actions--sticky {
+        position: sticky;
+        bottom: 0;
+        z-index: 20;
+        margin-top: 0.5rem;
+        padding: 0.9rem 1.1rem;
+        border: 1px solid var(--vw-line);
+        border-radius: var(--vw-radius-lg);
+        background: rgb(255 255 255 / 0.92);
+        backdrop-filter: blur(8px);
+        box-shadow: 0 -8px 24px color-mix(in srgb, var(--vw-ink) 7%, transparent);
+    }
+
+    .vw-form .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .vw-form .control-label,
+    .vw-form label.control-label {
+        display: block;
+        margin-bottom: 0.35rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--vw-ink);
+        text-align: left;
+        padding-top: 0;
+    }
+
+    .vw-form .form-control,
+    .vw-form select.form-control,
+    .vw-form input.form-control,
+    .vw-form textarea.form-control,
+    .vw-form input.my_date,
+    .vw-form #datepickerEintritt,
+    .vw-form #datepickerAustritt {
+        width: 100%;
+        max-width: 36rem;
+        border-radius: var(--vw-radius) !important;
+        border: 1px solid var(--vw-line) !important;
+        background: white;
+        padding: 0.65rem 0.85rem;
+        color: #111827;
+        height: auto;
+        box-shadow: none;
+    }
+
+    .vw-form .form-control:focus,
+    .vw-form select.form-control:focus,
+    .vw-form input.form-control:focus {
+        border-color: var(--vw-deep) !important;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--vw-bright) 28%, transparent) !important;
+    }
+
+    .vw-form .col-md-2,
+    .vw-form .col-md-3,
+    .vw-form .col-md-4,
+    .vw-form .col-md-5,
+    .vw-form .col-sm-3,
+    .vw-form .col-sm-2 {
+        max-width: 100%;
+        flex: 0 0 auto;
+        width: 100%;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    /* Unterstrichene Tabs (ersetzt Pill-Buttons) */
+    .vw-pill-tabs,
+    .vw-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0;
+        margin: 0 0 1rem;
+        padding: 0;
+        list-style: none;
+        border: 0;
+        border-bottom: 2px solid var(--vw-line);
+    }
+
+    .vw-pill-tabs .nav-item,
+    .vw-tabs .nav-item {
+        margin: 0;
+    }
+
+    .vw-pill-tabs .nav-link,
+    .vw-tabs .nav-link {
+        display: inline-flex;
+        align-items: center;
+        position: relative;
+        margin-bottom: -2px;
+        border: 0 !important;
+        border-bottom: 2px solid transparent !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        color: #64748b !important;
+        padding: 0.65rem 1rem !important;
+        font-size: 0.9rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none !important;
+        transition: color 140ms ease, border-color 140ms ease;
+    }
+
+    .vw-pill-tabs .nav-link:hover,
+    .vw-tabs .nav-link:hover {
+        color: var(--vw-ink) !important;
+        background: transparent !important;
+        border-bottom-color: color-mix(in srgb, var(--vw-ink) 25%, transparent) !important;
+    }
+
+    .vw-pill-tabs .nav-link.active,
+    .vw-tabs .nav-link.active {
+        background: transparent !important;
+        border-bottom-color: var(--vw-deep) !important;
+        color: var(--vw-ink) !important;
+    }
+
+    .vw-pill-tabs.spec-accent .specType .nav-link,
+    .vw-tabs.spec-accent .specType .nav-link {
+        color: #92400e !important;
+    }
+
+    .vw-pill-tabs.spec-accent .specType .nav-link.active,
+    .vw-tabs.spec-accent .specType .nav-link.active {
+        border-bottom-color: #d97706 !important;
+        color: #b45309 !important;
+        background: transparent !important;
+    }
+
+    .vw-btn-danger {
+        background: #b91c1c;
+        color: white;
+    }
+
+    .vw-btn-danger:hover {
+        background: #991b1b;
+        color: white;
+    }
+
+    .vw-detail-grid {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .vw-detail-row {
+        display: grid;
+        grid-template-columns: minmax(8rem, 14rem) 1fr;
+        gap: 0.75rem 1rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--vw-line);
+    }
+
+    .vw-detail-row:last-child {
+        border-bottom: 0;
+    }
+
+    .vw-detail-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    .vw-detail-value {
+        color: #111827;
+        font-size: 0.95rem;
+    }
+
+    @media (max-width: 640px) {
+        .vw-detail-row {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+/*
+ * Bootstrap 4 wird unlayered eingebunden und würde Link-Farben (#007bff) aus @layer-Regeln
+ * überstimmen. Diese unlayered Regeln holen Standard-Links in die Themefarbe zurück.
+ */
+a:not([class]),
+a.text-vw-deep {
+    color: var(--vw-deep);
+}
+
+a:not([class]):hover,
+a.text-vw-deep:hover,
+a.hover\:text-vw-ink:hover {
+    color: var(--vw-ink);
+}

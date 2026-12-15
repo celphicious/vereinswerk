@@ -1,0 +1,36 @@
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/backups
+/vendor
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+.phpunit.cache
+Homestead.json
+Homestead.yaml
+auth.json
+npm-debug.log
+yarn-error.log
+/.fleet
+/.idea
+/.vscode
+/.nova
+/.zed
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# lokale Entwicklung
+/database/*.sqlite
+/.tools
+
+# vom Installer erzeugt
+/install.log
+/backups
+.env.bak-*

@@ -1,0 +1,41 @@
+name: Funktionswunsch / Feature request
+description: Eine Idee oder Verbesserung vorschlagen
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Welches Problem möchtest Du lösen?
+      description: Beschreibe die Situation in Deinem Verein, nicht nur die gewünschte Lösung.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Wie stellst Du Dir die Lösung vor?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativen
+      description: Was machst Du bisher stattdessen? Gibt es andere Lösungswege?
+  - type: dropdown
+    id: area
+    attributes:
+      label: Bereich
+      options:
+        - Mitglieder / Mitgliedsarten
+        - Rechnungen / Beiträge
+        - Zahlungen / Mahnwesen / Journal
+        - Mailversand
+        - Self-Service / Beitrittsformular
+        - Erscheinungsbild
+        - Installation / Betrieb
+        - Sonstiges
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Mitarbeit
+      options:
+        - label: Ich würde bei der Umsetzung mithelfen.
