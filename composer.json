@@ -20,7 +20,6 @@
         "doctrine/dbal": "^3.0",
         "guzzlehttp/guzzle": "^7.0",
         "horstoeko/zugferd-laravel": "^1",
-        "laravel-lang/lang": "^12.0",
         "laravel/framework": "^11.0",
         "laravel/tinker": "^2.9",
         "laravel/ui": "^4.0",
